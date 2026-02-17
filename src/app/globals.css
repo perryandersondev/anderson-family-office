@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+/* 
+html {
+  scroll-behavior: smooth;
+} */
+
+body.bo-loading {
+  overflow: hidden;
+}
+
+.bo-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.bo-loader--fade {
+  opacity: 0;
+}
+
+.bo-loader__logo {
+  width: 50%;
+  max-width: 200px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.bo-site-main {
+  margin-top: 0;
+  transition: margin-top 1.2s ease;
+}
+
+body.bo-loading .bo-site-main {
+  margin-top: 10vh;
+}
+
+body.bo-content-reveal .bo-site-main {
+  margin-top: 0;
+}
+
+.bo-nav {
+  transition: opacity 1.5s ease;
+}
+
+body.bo-loading .bo-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.bo-nav-ready .bo-nav {
+  opacity: 1;
+  pointer-events: auto;
+}
