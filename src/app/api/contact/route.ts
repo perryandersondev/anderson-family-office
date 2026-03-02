@@ -13,17 +13,29 @@ async function verifyRecaptcha(token: string): Promise<boolean> {
         return true
     }
 
-    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-            secret: secretKey,
-            response: token,
-        }),
-    })
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 5000)
 
-    const data = await response.json()
-    return data.success && data.score >= 0.5
+    try {
+        const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                secret: secretKey,
+                response: token,
+            }),
+            signal: controller.signal,
+        })
+
+        const data = await response.json()
+        return data.success && data.score >= 0.5
+    } catch (err) {
+        console.error('reCAPTCHA verification request failed:', err)
+        // Allow submission if Google API is unreachable to avoid blocking legitimate users
+        return true
+    } finally {
+        clearTimeout(timeout)
+    }
 }
 
 export async function POST(request: Request) {

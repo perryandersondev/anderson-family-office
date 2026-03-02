@@ -1,12 +1,15 @@
 'use client'
 import { motion, useInView } from 'framer-motion'
-import React, { useCallback, useRef, useState } from 'react'
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
+import React, { useActionState, useRef, useEffect } from 'react'
 import localFont from 'next/font/local';
-import { FaLocationDot, FaLocationPin, FaPhone } from 'react-icons/fa6';
+import { FaLocationDot } from 'react-icons/fa6';
 import { MailIcon } from '../Icons';
 import Link from 'next/link';
-import RecaptchaProvider from '../RecaptchaProvider';
+import Script from 'next/script';
+import { submitContactForm, type FormState } from '../../contact/actions';
+
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+
 const polly = localFont({
     src: [
         {
@@ -26,62 +29,62 @@ const polly = localFont({
         },
     ],
 })
-function Index() {
+
+declare global {
+    interface Window {
+        grecaptcha?: {
+            ready: (cb: () => void) => void
+            execute: (siteKey: string, options: { action: string }) => Promise<string>
+        }
+    }
+}
+
+const initialState: FormState = { success: false, error: '' }
+
+export default function ContactPage() {
     const ref = useRef<HTMLDivElement>(null);
+    const formRef = useRef<HTMLFormElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
-    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-    const [errorMessage, setErrorMessage] = useState('');
-    const { executeRecaptcha } = useGoogleReCaptcha();
+    const [state, formAction, isPending] = useActionState(submitContactForm, initialState);
 
-    const handleSubmit = useCallback(async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setStatus('loading');
-        setErrorMessage('');
+    // Reset form on success
+    useEffect(() => {
+        if (state.success && formRef.current) {
+            formRef.current.reset();
+        }
+    }, [state.success]);
 
-        const form = e.currentTarget;
-        const formData = new FormData(form);
+    // Inject reCAPTCHA token before submission
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault()
+        const formData = new FormData(e.currentTarget)
 
-        // Get reCAPTCHA token
-        let recaptchaToken = '';
-        if (executeRecaptcha) {
+        if (RECAPTCHA_SITE_KEY && window.grecaptcha) {
             try {
-                recaptchaToken = await executeRecaptcha('contact_form');
+                const token = await new Promise<string>((resolve, reject) => {
+                    window.grecaptcha!.ready(() => {
+                        window.grecaptcha!
+                            .execute(RECAPTCHA_SITE_KEY!, { action: 'contact_form' })
+                            .then(resolve)
+                            .catch(reject)
+                    })
+                })
+                formData.set('recaptchaToken', token)
             } catch {
-                setStatus('error');
-                setErrorMessage('reCAPTCHA verification failed. Please try again.');
-                return;
+                // Continue without token if reCAPTCHA fails
             }
         }
+        formAction(formData)
+    }
 
-        const payload = {
-            firstName: formData.get('firstName'),
-            lastName: formData.get('lastName'),
-            phone: formData.get('phone'),
-            email: formData.get('email'),
-            message: formData.get('message'),
-            recaptchaToken,
-        };
-
-        try {
-            const res = await fetch('/api/contact', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
-            const data = await res.json();
-
-            if (!res.ok) {
-                throw new Error(data.error || 'Failed to send message');
-            }
-            setStatus('success');
-            form.reset();
-        } catch (err) {
-            setStatus('error');
-            setErrorMessage(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
-        }
-    }, [executeRecaptcha]);
     return (
         <div className="relative w-full overflow-hidden bg-black">
+            {RECAPTCHA_SITE_KEY && (
+                <Script
+                    src={`https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`}
+                    strategy="lazyOnload"
+                />
+            )}
             {/* Hero section with responsive video background */}
             <div className="relative w-full flex items-center justify-center min-h-[420px] lg:min-h-screen">
                 <video
@@ -213,7 +216,7 @@ function Index() {
                     >
                         Professional introductions and institutional matters may be submitted using the form below.
                     </motion.h2>
-                    <form className="max-w-[1440px] mx-auto" onSubmit={handleSubmit}>
+                    <form ref={formRef} className="max-w-[1440px] mx-auto" onSubmit={handleSubmit}>
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -267,24 +270,24 @@ function Index() {
                                     className="w-full bg-transparent text-[#FFCF8D] placeholder:text-[#D8B790] border-0 border-b border-[#D0B897] pb-2 outline-none focus:border-[#D0B897] transition-colors resize-none"
                                 />
                             </div>
-                            {status === 'success' && (
+                            {state.success && (
                                 <p className="mt-4 text-[#D0B897] text-sm sm:text-base">
                                     Your correspondence has been received. Submissions are reviewed confidentially and responses are provided at the discretion of the office.
                                 </p>
                             )}
-                            {status === 'error' && (
+                            {state.error && (
                                 <p className="mt-4 text-red-400 text-sm sm:text-base">
-                                    {errorMessage}
+                                    {state.error}
                                 </p>
                             )}
                             <div className="mt-8 flex justify-end">
                                 <button
                                     type="submit"
-                                    disabled={status === 'loading'}
+                                    disabled={isPending}
                                     style={{ border: '0.5px solid #212121' }}
                                     className={`px-8 sm:px-10 py-3 sm:py-4 bg-black text-[#D0B897] hover:bg-[#D0B897] hover:text-black hover:scale-105 cursor-pointer transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-black disabled:hover:text-[#D0B897] ${polly.className}`}
                                 >
-                                    {status === 'loading' ? 'Sending...' : 'Submit'}
+                                    {isPending ? 'Sending...' : 'Submit'}
                                 </button>
                             </div>
                         </motion.div>
@@ -295,13 +298,5 @@ function Index() {
                 </div>
             </div>
         </div>
-    )
-}
-
-export default function ContactPage() {
-    return (
-        <RecaptchaProvider>
-            <Index />
-        </RecaptchaProvider>
     )
 }
