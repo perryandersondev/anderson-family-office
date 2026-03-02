@@ -38,16 +38,17 @@ export default function Index() {
           <video
             className="relative mt-[130px] lg:mt-0 lg:absolute top-0 left-0 h-full w-full object-cover lg:h-screen"
             src="/Family_Office.mp4"
+            preload="metadata"
             autoPlay
             muted
             loop
             playsInline
           />
           <div className='hidden lg:block absolute inset-0 bg-black/50'></div>
-          <div className=' w-full h-full lg:relative z-10 py-[50px] lg:py-0 flex items-center justify-center lg:h-screen lg:px-[25px] px-[16px] gap-2 max-w-[1140px] mx-auto'>
+          <div className=' w-full h-full lg:relative z-10 lg:py-0 flex items-center justify-center lg:h-screen lg:px-[25px] px-[16px] gap-2 max-w-[1140px] mx-auto'>
             <div className=''>
               <motion.h1
-                className={`text-[#D0B897] uppercase font-[300] lg:mt-[100px] lg:text-[45px] text-[24px] sm:text-[27px] ${polly.className}`}
+                className={`text-[#D0B897] uppercase font-[300] lg:text-[45px] text-[24px] sm:text-[27px] [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }}
                 animate={motionReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 30, scale: 0.95 }}
                 transition={{
@@ -58,7 +59,7 @@ export default function Index() {
                 Anderson Family Office
               </motion.h1>
               <motion.h1
-                className={`text-[#D0B897] uppercase mt-[10px] font-bold lg:text-[20px]  text-[17px] ${polly.className}`}
+                className={`text-[#D0B897] uppercase tracking-[-0.5px] mt-[10px] font-bold lg:text-[20px]  text-[17px] [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }}
                 animate={motionReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 30, scale: 0.95 }}
                 transition={{
@@ -67,7 +68,7 @@ export default function Index() {
                 }}
               >Private Capital.</motion.h1>
                <motion.h1
-                className={`text-[#D0B897] uppercase mt-[10px] font-bold lg:text-[20px]  text-[17px] ${polly.className}`}
+                className={`text-[#D0B897] uppercase mt-[10px] font-bold lg:text-[20px]  text-[17px] [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }}
                 animate={motionReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 30, scale: 0.95 }}
                 transition={{
@@ -76,7 +77,7 @@ export default function Index() {
                 }}
               >Long-Term Preservation.</motion.h1>
                <motion.h1
-                className={`text-[#D0B897] uppercase mt-[10px] font-bold lg:text-[20px]  text-[17px] ${polly.className}`}
+                className={`text-[#D0B897] uppercase mt-[10px] font-bold lg:text-[20px]  text-[17px] [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }}
                 animate={motionReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 30, scale: 0.95 }}
                 transition={{

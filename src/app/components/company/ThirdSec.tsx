@@ -4,6 +4,7 @@ import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import localFont from 'next/font/local';
 import Image from 'next/image';
+import LazyVideo from '../LazyVideo';
 const polly = localFont({
   src: [
     {
@@ -33,13 +34,9 @@ const ThirdSec = ({title, description}: {title: string, description: string}) =>
 
 
   <div className="relative min-h-screen flex items-center justify-center w-full overflow-hidden bg-black py-[100px]">
-  <video
+  <LazyVideo
     className="absolute inset-0 h-full w-full object-cover"
     src="/Company - anderson.mp4"
-    autoPlay
-    muted
-    loop
-    playsInline
   />
 
     <div ref={ref} className='relative z-10 text-center flex h-full items-center justify-center w-full'>

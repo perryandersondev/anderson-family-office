@@ -36,6 +36,7 @@ const Company = () => {
         <video
           className="absolute inset-0 h-full w-full object-cover"
           src="/Company - anderson.mp4"
+          preload="metadata"
           autoPlay
           muted
           loop
@@ -43,7 +44,7 @@ const Company = () => {
         />
         <div ref={ref} className='relative z-10 flex flex-col lg:px-[25px] px-[20px] items-start gap-2 mt-[150px] justify-end max-w-[1140px] mx-auto'>
           <motion.h1
-            className={`text-[#D0B897] uppercase font-[300] lg:text-[30px] text-[27px] ${polly.className}`}
+            className={`text-[#D0B897] uppercase font-[300] lg:text-[30px] text-[27px] [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
             transition={{
@@ -140,10 +141,10 @@ const Company = () => {
               delay: 0.5
             }}
           >
-            <h2 className="text-[#D0B897] uppercase font-[300] lg:text-[22px] text-[20px] tracking-[1px]">
+            <h2 className="text-[#D0B897] uppercase font-[300] lg:text-[22px] text-[20px] tracking-[1px] [word-spacing:-0.2em] lg:[word-spacing:normal]">
               Investment Philosophy
             </h2>
-            <ul className="mt-[12px] text-[#D0B897] lg:text-[17px] text-[15px] space-y-[6px] list-none">
+            <ul className="mt-[12px] text-[#D0B897] lg:text-[17px] text-[15px] space-y-[6px] list-none [word-spacing:-0.2em] lg:[word-spacing:normal]">
               <li className="flex items-start gap-2">
                 <span className="text-[#D0B897]">•</span>
                 <span>Long-term capital orientation</span>

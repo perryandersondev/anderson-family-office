@@ -1,10 +1,12 @@
 'use client'
 import { motion, useInView } from 'framer-motion'
-import React, { useRef } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
 import localFont from 'next/font/local';
 import { FaLocationDot, FaLocationPin, FaPhone } from 'react-icons/fa6';
 import { MailIcon } from '../Icons';
 import Link from 'next/link';
+import RecaptchaProvider from '../RecaptchaProvider';
 const polly = localFont({
     src: [
         {
@@ -27,6 +29,57 @@ const polly = localFont({
 function Index() {
     const ref = useRef<HTMLDivElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
+    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+    const [errorMessage, setErrorMessage] = useState('');
+    const { executeRecaptcha } = useGoogleReCaptcha();
+
+    const handleSubmit = useCallback(async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setStatus('loading');
+        setErrorMessage('');
+
+        const form = e.currentTarget;
+        const formData = new FormData(form);
+
+        // Get reCAPTCHA token
+        let recaptchaToken = '';
+        if (executeRecaptcha) {
+            try {
+                recaptchaToken = await executeRecaptcha('contact_form');
+            } catch {
+                setStatus('error');
+                setErrorMessage('reCAPTCHA verification failed. Please try again.');
+                return;
+            }
+        }
+
+        const payload = {
+            firstName: formData.get('firstName'),
+            lastName: formData.get('lastName'),
+            phone: formData.get('phone'),
+            email: formData.get('email'),
+            message: formData.get('message'),
+            recaptchaToken,
+        };
+
+        try {
+            const res = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || 'Failed to send message');
+            }
+            setStatus('success');
+            form.reset();
+        } catch (err) {
+            setStatus('error');
+            setErrorMessage(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+        }
+    }, [executeRecaptcha]);
     return (
         <div className="relative w-full overflow-hidden bg-black">
             {/* Hero section with responsive video background */}
@@ -34,6 +87,7 @@ function Index() {
                 <video
                     className="absolute inset-0 h-full w-full object-cover"
                     src="/contact-bg.mp4"
+                    preload="metadata"
                     autoPlay
                     muted
                     loop
@@ -56,7 +110,7 @@ function Index() {
                         Contact
                     </motion.h1>
                     <motion.p
-                        className={`text-[#D0B897] uppercase font-[300] text-[18px] sm:text-[20px] mt-[15px] box-border whitespace-pre-line ${polly.className}`}
+                        className={`text-[#D0B897] uppercase font-[300] text-[18px] sm:text-[20px] mt-[15px] box-border whitespace-pre-line [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
                         initial={{ opacity: 0, y: 50 }}
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                         transition={{
@@ -155,11 +209,11 @@ function Index() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.3 }}
                         transition={{ duration: 0.8, ease: 'easeOut', delay: 0.3 }}
-                        className={`text-[#D0B897] text-[24px] sm:text-[32px] lg:text-[40px] uppercase font-[300] mb-10 sm:mb-[100px] text-center ${polly.className}`}
+                        className={`text-[#D0B897] text-[24px] sm:text-[32px] lg:text-[40px] uppercase font-[300] mb-10 sm:mb-[100px] text-center [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
                     >
                         Professional introductions and institutional matters may be submitted using the form below.
                     </motion.h2>
-                    <form className="max-w-[1440px] mx-auto">
+                    <form className="max-w-[1440px] mx-auto" onSubmit={handleSubmit}>
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -213,13 +267,24 @@ function Index() {
                                     className="w-full bg-transparent text-[#FFCF8D] placeholder:text-[#D8B790] border-0 border-b border-[#D0B897] pb-2 outline-none focus:border-[#D0B897] transition-colors resize-none"
                                 />
                             </div>
+                            {status === 'success' && (
+                                <p className="mt-4 text-[#D0B897] text-sm sm:text-base">
+                                    Your correspondence has been received. Submissions are reviewed confidentially and responses are provided at the discretion of the office.
+                                </p>
+                            )}
+                            {status === 'error' && (
+                                <p className="mt-4 text-red-400 text-sm sm:text-base">
+                                    {errorMessage}
+                                </p>
+                            )}
                             <div className="mt-8 flex justify-end">
                                 <button
                                     type="submit"
+                                    disabled={status === 'loading'}
                                     style={{ border: '0.5px solid #212121' }}
-                                    className={`px-8 sm:px-10 py-3 sm:py-4 bg-black text-[#D0B897] hover:bg-[#D0B897] hover:text-black hover:scale-105 cursor-pointer transition-all duration-300 ${polly.className}`}
+                                    className={`px-8 sm:px-10 py-3 sm:py-4 bg-black text-[#D0B897] hover:bg-[#D0B897] hover:text-black hover:scale-105 cursor-pointer transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-black disabled:hover:text-[#D0B897] ${polly.className}`}
                                 >
-                                    Submit
+                                    {status === 'loading' ? 'Sending...' : 'Submit'}
                                 </button>
                             </div>
                         </motion.div>
@@ -233,4 +298,10 @@ function Index() {
     )
 }
 
-export default Index
+export default function ContactPage() {
+    return (
+        <RecaptchaProvider>
+            <Index />
+        </RecaptchaProvider>
+    )
+}

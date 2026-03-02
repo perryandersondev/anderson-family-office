@@ -5,6 +5,7 @@ import localFont from 'next/font/local'
 import Image from 'next/image'
 import Footer from '../footer/Footer'
 import SectionThird from '../wealth/SectionThird'
+import LazyVideo from '../LazyVideo'
 
 const polly = localFont({
   src: [
@@ -106,6 +107,7 @@ const Index = () => {
           <video
             className="absolute inset-0 h-full w-full object-cover"
             src="/reyaal.mp4"
+            preload="metadata"
             autoPlay
             muted
             loop
@@ -116,7 +118,7 @@ const Index = () => {
 
         <div className="relative z-10 lg:px-[32px] px-[20px] pb-[37px] mx-auto h-full flex w-full max-w-[1140px] flex-col justify-start">
           <motion.h1
-            className={`text-[30px] uppercase mb-[15px] text-[#D0B897] md:text-[30px] font-light ${polly.className}`}
+            className={`text-[30px] uppercase mb-[15px] text-[#D0B897] md:text-[30px] font-light [word-spacing:-0.2em] lg:[word-spacing:normal] ${polly.className}`}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: 'easeOut' }}
@@ -147,10 +149,10 @@ const Index = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: 'easeOut' }}
           >
-            <h2 className="text-[#D0B897] uppercase font-[300] lg:text-[22px] text-[20px]">
+            <h2 className="text-[#D0B897] uppercase font-[300] lg:text-[22px] text-[20px] [word-spacing:-0.2em] lg:[word-spacing:normal]">
               Typical areas of interest include:
             </h2>
-            <ul className="mt-[12px] text-[#D0B897] lg:text-[17px] text-[15px] space-y-[6px] list-none">
+            <ul className="mt-[12px] text-[#D0B897] lg:text-[17px] text-[15px] space-y-[6px] list-none [word-spacing:-0.2em] lg:[word-spacing:normal]">
               <li className="flex items-start gap-2 ">
                 <span className="text-[#D0B897]">•</span>
                 <span>Private operating businesses</span>
@@ -313,13 +315,9 @@ const Index = () => {
           {/* Choose one option below */}
 
           {/* Option 1: Video Background (like your example) */}
-          <video
+          <LazyVideo
             className="h-full w-full object-cover"
-            src="/bull-w.mp4" // Change to your video path
-            autoPlay
-            muted
-            loop
-            playsInline
+            src="/bull-w.mp4"
           />
         {/* </div> */}
 

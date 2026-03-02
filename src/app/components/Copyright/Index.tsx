@@ -37,6 +37,7 @@ const Index = () => {
                 <video
                     className="absolute inset-0 h-full w-full object-cover"
                     src="/Company - anderson.mp4"
+                    preload="metadata"
                     autoPlay
                     muted
                     loop
